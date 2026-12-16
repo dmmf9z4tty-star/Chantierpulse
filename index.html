@@ -12,7 +12,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --primary: #0f4c81;
-      --primary-soft: #e6f0f8;
       --ok: #15803d;
       --ok-soft: #dcfce7;
       --warn: #b45309;
@@ -38,731 +37,395 @@
       top: 0;
       z-index: 10;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; color: var(--primary); }
-    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px 48px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    h1, h2, h3 { margin: 0 0 10px; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    input, select, textarea, button {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .brand { font-weight: 700; font-size: 18px; color: var(--primary); }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    h3 { margin: 0 0 8px; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
       padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
     }
-    input, select, textarea { width: 100%; background: #fff; color: var(--text); }
-    textarea { min-height: 76px; resize: vertical; }
     button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
       background: var(--primary);
       color: #fff;
-      border: none;
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
     }
-    button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
-    button.ok { background: var(--ok); }
-    button.warn { background: var(--warn); }
-    button.danger { background: var(--danger); }
-    button.small { padding: 6px 10px; font-size: 0.85rem; }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .b-pending { background: var(--warn-soft); color: var(--warn); }
-    .b-valid { background: var(--ok-soft); color: var(--ok); }
-    .b-refused { background: var(--danger-soft); color: var(--danger); }
-    .b-info { background: var(--primary-soft); color: var(--primary); }
-    .gauge-wrap { margin: 8px 0; }
-    .gauge-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
-    .gauge { height: 9px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
-    .gauge > div { height: 100%; background: var(--primary); transition: width 0.25s; }
-    .gauge.ok > div { background: var(--ok); }
-    .task-item {
+    button.secondary { background: var(--surface); color: var(--primary); }
+    button.ghost { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+    button.ok { background: var(--ok); border-color: var(--ok); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .b-draft { background: var(--surface-soft); color: var(--muted); }
+    .b-sent { background: var(--warn-soft); color: var(--warn); }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-alert { background: var(--danger-soft); color: var(--danger); }
+    .task-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 8px 10px;
+      border-radius: 8px;
       background: var(--surface-soft);
-      border-radius: 9px;
-      margin-bottom: 6px;
+      font-size: 14px;
     }
-    .doc-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
-    }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
-    .hidden { display: none; }
+    .task-done { text-decoration: line-through; color: var(--muted); }
+    .err { color: var(--danger); font-size: 13px; margin-top: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
-<header>
-  <div class="brand">ChantierPulse</div>
-  <div class="row" id="topBar"></div>
-</header>
+  <header>
+    <div class="brand">ChantierPulse</div>
+    <div id="headerActions" class="row"></div>
+  </header>
+  <main class="container" id="app"></main>
 
-<div class="container" id="app"></div>
+  <script>
+    window.onerror = function(msg, url, line) {
+      var el = document.getElementById("app");
+      if (el) el.innerHTML = '<div class="card"><div class="err">Erreur script ligne ' + line + ' : ' + msg + '</div></div>';
+    };
 
-<script>
-const STORAGE_KEY = "chantierpulse_v1";
+    var PIN_PRO = "1234";
+    var STORAGE_KEY = "chantierpulse_v2";
 
-const seedData = () => ({
-  pin: "1234",
-  session: { role: null, clientId: null },
-  clients: [
-    {
-      id: "cli_1",
-      login: "reno_est",
-      password: "123",
-      company: "Rénovation Est SAS",
-      siret: "842 195 304 00018",
-      legalForm: "SAS",
-      address: "14 rue des Forges, 21000 Dijon",
-      billingAddress: "14 rue des Forges, 21000 Dijon",
-      representative: "Marc Laurent (Gérant)",
-      email: "contact@reno-est.fr",
-      phone: "03 80 00 00 00",
-      vat: "FR42842195304",
-      rcs: "RCS Dijon"
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        session: null,
+        selectedProjectId: "prj-demo",
+        clients: [
+          { id: "cli-demo", company: "Entreprise Demo", contact: "Contact Client" }
+        ],
+        projects: [
+          {
+            id: "prj-demo",
+            title: "Rénovation intérieure - Lot 1",
+            clientId: "cli-demo",
+            address: "39120 Neublans-Abergement",
+            proposedForfait: 2400,
+            agreedForfait: null,
+            counterForfait: null,
+            status: "brouillon",
+            tasks: [
+              { id: "t1", label: "Préparation chantier", done: true },
+              { id: "t2", label: "Pose et finitions", done: false }
+            ]
+          }
+        ]
+      };
     }
-  ],
-  projects: [
-    {
-      id: "prj_1",
-      clientId: "cli_1",
-      title: "Pose parquet & finitions lot B",
-      proposedForfait: 2400,
-      agreedForfait: 2400,
-      counterForfait: null,
-      counterNote: "",
-      status: "validé", // brouillon | contre-proposition | validé | refusé
-      progress: 50,
-      notes: "Sous-couche vérifiée, pose entamée.",
-      tasks: [
-        { id: "t1", label: "Préparation support et pose parquet contrecollé (35 m²)", done: true },
-        { id: "t2", label: "Pose plinthes assorties et barres de seuil", done: false }
-      ]
+
+    var state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
-  ],
-  docs: [
-    {
-      id: "doc_1",
-      clientId: "cli_1",
-      projectId: "prj_1",
-      kind: "Facture",
-      ref: "ABBY-2026-042",
-      amount: 1200,
-      paid: false,
-      fileName: "facture_abby_042.pdf",
-      fileData: ""
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-  ]
-});
 
-let state = loadState();
+    function eur(v) {
+      if (v === null || v === undefined || v === "") return "-";
+      return Number(v) + " €";
+    }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  const fresh = seedData();
-  saveState(fresh);
-  return fresh;
-}
+    function badge(st) {
+      if (st === "validé") return '<span class="badge b-ok">Validé</span>';
+      if (st === "contre-proposition") return '<span class="badge b-alert">Contre-offre</span>';
+      if (st === "envoyé") return '<span class="badge b-sent">Envoyé</span>';
+      return '<span class="badge b-draft">Brouillon</span>';
+    }
 
-function saveState(next = state) {
-  state = next;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-}
+    function logout() {
+      state.session = null;
+      saveState();
+      render();
+    }
 
-function fmtMoney(n) {
-  return Number(n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
-}
+    function loginPro() {
+      var pin = document.getElementById("pinInput").value.trim();
+      if (pin !== PIN_PRO) {
+        document.getElementById("authErr").textContent = "PIN incorrect (par défaut : 1234).";
+        return;
+      }
+      state.session = { role: "pro" };
+      saveState();
+      render();
+    }
 
-function statusBadge(status) {
-  if (status === "validé") return `<span class="badge b-valid">Validé — verrouillé</span>`;
-  if (status === "refusé") return `<span class="badge b-refused">Refusé</span>`;
-  if (status === "contre-proposition") return `<span class="badge b-info">Contre-proposition</span>`;
-  return `<span class="badge b-pending">En attente validation</span>`;
-}
+    function loginClient() {
+      var company = document.getElementById("clientCompany").value.trim() || "Client Société";
+      var client = state.clients.find(function(c) { return c.company.toLowerCase() === company.toLowerCase(); });
+      if (!client) {
+        client = { id: "cli-" + Date.now(), company: company, contact: "" };
+        state.clients.push(client);
+      }
+      state.session = { role: "client", clientId: client.id, company: client.company };
+      saveState();
+      render();
+    }
 
-function getClientFinancials(clientId) {
-  const prjs = state.projects.filter(p => p.clientId === clientId);
-  const docs = state.docs.filter(d => d.clientId === clientId && d.kind === "Facture");
-  const forfaitTotal = prjs
-    .filter(p => p.status === "validé")
-    .reduce((s, p) => s + Number(p.agreedForfait ?? p.proposedForfait ?? 0), 0);
-  const billed = docs.reduce((s, d) => s + Number(d.amount || 0), 0);
-  const paid = docs.filter(d => d.paid).reduce((s, d) => s + Number(d.amount || 0), 0);
-  const pending = Math.max(0, billed - paid);
-  const avgProgress = prjs.length
-    ? Math.round(prjs.reduce((s, p) => s + Number(p.progress || 0), 0) / prjs.length)
-    : 0;
-  return { forfaitTotal, billed, paid, pending, avgProgress, prjs };
-}
+    function addClient() {
+      var company = document.getElementById("newCompany").value.trim();
+      var contact = document.getElementById("newContact").value.trim();
+      if (!company) return;
+      state.clients.push({ id: "cli-" + Date.now(), company: company, contact: contact });
+      saveState();
+      render();
+    }
 
-function renderTopBar() {
-  const bar = document.getElementById("topBar");
-  if (!state.session.role) {
-    bar.innerHTML = `<span class="muted">Sélectionnez un espace</span>`;
-    return;
-  }
-  const label = state.session.role === "provider"
-    ? "Espace Prestataire"
-    : "Espace Client";
-  bar.innerHTML = `
-    <span class="badge b-info">${label}</span>
-    <button class="secondary small" onclick="logout()">Déconnexion</button>
-  `;
-}
+    function addProject() {
+      var title = document.getElementById("newPrjTitle").value.trim();
+      var clientId = document.getElementById("newPrjClient").value;
+      var address = document.getElementById("newPrjAddress").value.trim();
+      var forfait = Number(document.getElementById("newPrjForfait").value) || 0;
+      if (!title) return;
+      var id = "prj-" + Date.now();
+      state.projects.unshift({
+        id: id,
+        title: title,
+        clientId: clientId,
+        address: address,
+        proposedForfait: forfait,
+        agreedForfait: null,
+        counterForfait: null,
+        status: "brouillon",
+        tasks: []
+      });
+      state.selectedProjectId = id;
+      saveState();
+      render();
+    }
 
-function logout() {
-  state.session = { role: null, clientId: null };
-  saveState();
-  render();
-}
+    function selectProject(id) {
+      state.selectedProjectId = id;
+      saveState();
+      render();
+    }
 
-function render() {
-  renderTopBar();
-  const app = document.getElementById("app");
-  if (!state.session.role) {
-    renderAuth(app);
-  } else if (state.session.role === "provider") {
-    renderProvider(app);
-  } else {
-    renderClient(app);
-  }
-}
+    function addTask(prjId) {
+      var inp = document.getElementById("taskInput-" + prjId);
+      var label = inp ? inp.value.trim() : "";
+      if (!label) return;
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj) return;
+      prj.tasks.push({ id: "t-" + Date.now(), label: label, done: false });
+      saveState();
+      render();
+    }
 
-function renderAuth(app) {
-  app.innerHTML = `
-    <div class="grid">
-      <div class="card">
-        <h2>Espace Prestataire</h2>
-        <p class="muted">Accès protégé par code PIN (par défaut : 1234).</p>
-        <div class="field">
-          <label>Code PIN</label>
-          <input id="pinInput" type="password" inputmode="numeric" placeholder="1234" />
-        </div>
-        <button onclick="loginProvider()">Accéder à mon espace</button>
-      </div>
+    function toggleTask(prjId, taskId) {
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj) return;
+      var t = prj.tasks.find(function(x) { return x.id === taskId; });
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      render();
+    }
 
-      <div class="card">
-        <h2>Espace Client — Connexion</h2>
-        <p class="muted">Connectez-vous avec les identifiants créés lors de votre inscription.</p>
-        <div class="field">
-          <label>Identifiant</label>
-          <input id="cliLogin" type="text" placeholder="ex. reno_est" />
-        </div>
-        <div class="field">
-          <label>Mot de passe</label>
-          <input id="cliPass" type="password" placeholder="Mot de passe" />
-        </div>
-        <button onclick="loginClient()">Se connecter</button>
-      </div>
-    </div>
+    function sendForfait(prjId) {
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj || prj.status === "validé") return;
+      var val = Number(document.getElementById("forfaitInput-" + prjId).value);
+      if (!val || val <= 0) return;
+      prj.proposedForfait = val;
+      prj.status = "envoyé";
+      saveState();
+      render();
+    }
 
-    <div class="card">
-      <h2>Créer un compte société cliente</h2>
-      <p class="muted">Renseignez vos informations légales. Votre fiche est créée automatiquement côté prestataire.</p>
-      <div class="grid">
-        <div class="field"><label>Identifiant choisi *</label><input id="regLogin" required /></div>
-        <div class="field"><label>Mot de passe choisi *</label><input id="regPass" type="password" required /></div>
-        <div class="field"><label>Raison sociale *</label><input id="regCompany" required /></div>
-        <div class="field"><label>Numéro SIRET *</label><input id="regSiret" required /></div>
-        <div class="field"><label>Forme juridique *</label><input id="regForm" placeholder="SARL, SAS, SASU, EURL, SCI..." required /></div>
-        <div class="field"><label>Représentant légal *</label><input id="regRep" placeholder="Nom, prénom, fonction" required /></div>
-        <div class="field"><label>Adresse du siège social *</label><input id="regAddr" required /></div>
-        <div class="field"><label>Adresse facturation / chantier</label><input id="regBilling" /></div>
-        <div class="field"><label>E-mail *</label><input id="regEmail" type="email" required /></div>
-        <div class="field"><label>Téléphone *</label><input id="regPhone" type="tel" required /></div>
-        <div class="field"><label>TVA intracommunautaire</label><input id="regVat" /></div>
-        <div class="field"><label>RCS / Ville d'immatriculation</label><input id="regRcs" /></div>
-      </div>
-      <button onclick="registerClient()">Créer mon compte client</button>
-    </div>
-  `;
-}
+    function acceptCounter(prjId) {
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj || prj.counterForfait == null) return;
+      prj.proposedForfait = prj.counterForfait;
+      prj.agreedForfait = prj.counterForfait;
+      prj.status = "validé";
+      saveState();
+      render();
+    }
 
-function loginProvider() {
-  const val = document.getElementById("pinInput").value.trim();
-  if (val !== state.pin) {
-    alert("Code PIN incorrect.");
-    return;
-  }
-  state.session = { role: "provider", clientId: null };
-  saveState();
-  render();
-}
+    function clientValidate(prjId) {
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj) return;
+      prj.agreedForfait = prj.proposedForfait;
+      prj.counterForfait = null;
+      prj.status = "validé";
+      saveState();
+      render();
+    }
 
-function loginClient() {
-  const login = document.getElementById("cliLogin").value.trim();
-  const pass = document.getElementById("cliPass").value;
-  const found = state.clients.find(c => c.login === login && c.password === pass);
-  if (!found) {
-    alert("Identifiant ou mot de passe invalide.");
-    return;
-  }
-  state.session = { role: "client", clientId: found.id };
-  saveState();
-  render();
-}
+    function clientCounter(prjId) {
+      var prj = state.projects.find(function(p) { return p.id === prjId; });
+      if (!prj) return;
+      var val = Number(document.getElementById("counterInput-" + prjId).value);
+      if (!val || val <= 0) return;
+      prj.counterForfait = val;
+      prj.status = "contre-proposition";
+      saveState();
+      render();
+    }
 
-function registerClient() {
-  const login = document.getElementById("regLogin").value.trim();
-  const password = document.getElementById("regPass").value;
-  const company = document.getElementById("regCompany").value.trim();
-  const siret = document.getElementById("regSiret").value.trim();
-  const legalForm = document.getElementById("regForm").value.trim();
-  const representative = document.getElementById("regRep").value.trim();
-  const address = document.getElementById("regAddr").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
+    function render() {
+      var head = document.getElementById("headerActions");
+      var app = document.getElementById("app");
 
-  if (!login || !password || !company || !siret || !legalForm || !representative || !address || !email || !phone) {
-    alert("Merci de remplir tous les champs obligatoires (*).");
-    return;
-  }
-  if (state.clients.some(c => c.login === login)) {
-    alert("Cet identifiant est déjà utilisé.");
-    return;
-  }
+      if (!state.session) {
+        head.innerHTML = '<span class="muted">Suivi B2B</span>';
+        app.innerHTML =
+          '<div class="grid-2">' +
+            '<div class="card">' +
+              '<h2>Espace Prestataire</h2>' +
+              '<p class="muted">Gestion des clients, chantiers, tâches et forfaits.</p>' +
+              '<label>Code PIN</label>' +
+              '<input id="pinInput" type="password" inputmode="numeric" placeholder="1234" />' +
+              '<button class="mt-3" onclick="loginPro()">Connexion Prestataire</button>' +
+              '<div id="authErr" class="err"></div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h2>Espace Client</h2>' +
+              '<p class="muted">Suivi des tâches et validation du forfait.</p>' +
+              '<label>Nom de la société</label>' +
+              '<input id="clientCompany" type="text" placeholder="Ex. Entreprise Demo" />' +
+              '<button class="secondary mt-3" onclick="loginClient()">Accéder à l\'Espace Client</button>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
 
-  const newClient = {
-    id: "cli_" + Date.now(),
-    login,
-    password,
-    company,
-    siret,
-    legalForm,
-    representative,
-    address,
-    billingAddress: document.getElementById("regBilling").value.trim() || address,
-    email,
-    phone,
-    vat: document.getElementById("regVat").value.trim(),
-    rcs: document.getElementById("regRcs").value.trim()
-  };
-  state.clients.push(newClient);
-  state.session = { role: "client", clientId: newClient.id };
-  saveState();
-  render();
-}
+      head.innerHTML =
+        '<span class="badge b-ok">' + (state.session.role === "pro" ? "Prestataire" : esc(state.session.company)) + '</span>' +
+        '<button class="ghost" onclick="logout()">Déconnexion</button>';
 
-function renderProvider(app) {
-  const clientCards = state.clients.map(c => {
-    const fin = getClientFinancials(c.id);
-    const paidRatio = fin.billed > 0 ? Math.min(100, Math.round((fin.paid / fin.billed) * 100)) : 0;
-    return `
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3>${c.company}</h3>
-            <div class="muted">${c.legalForm} — SIRET : ${c.siret}</div>
-            <div class="muted">${c.representative} • ${c.email} • ${c.phone}</div>
-            <div class="muted">Siège : ${c.address}</div>
-          </div>
-          <span class="badge b-info">${fin.prjs.length} chantier(s)</span>
-        </div>
-        <div class="gauge-wrap">
-          <div class="gauge-label"><span>Avancement moyen</span><span>${fin.avgProgress}%</span></div>
-          <div class="gauge"><div style="width:${fin.avgProgress}%"></div></div>
-        </div>
-        <div class="gauge-wrap">
-          <div class="gauge-label"><span>Encaissé (${fmtMoney(fin.paid)} / ${fmtMoney(fin.billed)} facturé)</span><span>${paidRatio}%</span></div>
-          <div class="gauge ok"><div style="width:${paidRatio}%"></div></div>
-        </div>
-        <div class="muted">Forfait validé : <strong>${fmtMoney(fin.forfaitTotal)}</strong> • En attente : <strong>${fmtMoney(fin.pending)}</strong></div>
-      </div>
-    `;
-  }).join("");
+      if (state.session.role === "pro") {
+        var active = state.projects.find(function(p) { return p.id === state.selectedProjectId; }) || state.projects[0] || null;
+        var clientOpts = state.clients.map(function(c) {
+          return '<option value="' + esc(c.id) + '">' + esc(c.company) + '</option>';
+        }).join("");
 
-  const projectItems = state.projects.map(p => {
-    const cli = state.clients.find(c => c.id === p.clientId);
-    const tasksHtml = p.tasks.map(t => `
-      <div class="task-item">
-        <span>${t.label}</span>
-        <button class="secondary small" onclick="toggleTaskDone('${p.id}','${t.id}')">${t.done ? "Fait" : "À faire"}</button>
-      </div>
-    `).join("");
+        var prjCards = state.projects.map(function(p) {
+          var cli = state.clients.find(function(c) { return c.id === p.clientId; });
+          var done = p.tasks.filter(function(t) { return t.done; }).length;
+          return '<div class="card">' +
+            '<div class="row" style="justify-content:space-between;"><strong>' + esc(p.title) + '</strong>' + badge(p.status) + '</div>' +
+            '<div class="muted mt-2">Client : ' + esc(cli ? cli.company : "-") + ' • Tâches : ' + done + '/' + p.tasks.length + ' • Forfait : ' + eur(p.proposedForfait) + '</div>' +
+            '<button class="ghost mt-2" onclick="selectProject(\'' + esc(p.id) + '\')">Gérer</button>' +
+          '</div>';
+        }).join("");
 
-    return `
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3>${p.title}</h3>
-            <div class="muted">Client : <strong>${cli ? cli.company : "Client"}</strong></div>
-            <div class="muted">Forfait proposé : <strong>${fmtMoney(p.proposedForfait)}</strong>
-              ${p.counterForfait != null ? ` • Contre-proposé : <strong>${fmtMoney(p.counterForfait)}</strong>` : ""}
-              ${p.status === "validé" ? ` • Forfait acté : <strong>${fmtMoney(p.agreedForfait ?? p.proposedForfait)}</strong>` : ""}
-            </div>
-          </div>
-          ${statusBadge(p.status)}
-        </div>
-        ${p.counterNote ? `<p class="muted">Note contre-proposition : ${p.counterNote}</p>` : ""}
-        <div style="margin:10px 0;">${tasksHtml || `<div class="muted">Aucune tâche listée.</div>`}</div>
-        <div class="grid">
-          <div class="field">
-            <label>Avancement (%)</label>
-            <input type="number" min="0" max="100" value="${p.progress}" onchange="updateProgress('${p.id}', this.value)" />
-          </div>
-          <div class="field">
-            <label>Contre-proposer un forfait global (€)</label>
-            <input id="cp_amt_${p.id}" type="number" step="0.01" value="${p.counterForfait ?? p.proposedForfait}" />
-          </div>
-          <div class="field">
-            <label>Motif / note (contre-proposition ou refus)</label>
-            <input id="cp_note_${p.id}" type="text" value="${p.counterNote || ""}" placeholder="Optionnel" />
-          </div>
-        </div>
-        <div class="row">
-          <button class="ok small" onclick="acceptProject('${p.id}')">Accepter & valider</button>
-          <button class="warn small" onclick="counterProject('${p.id}')">Contre-proposer</button>
-          <button class="danger small" onclick="refuseProject('${p.id}')">Refuser</button>
-        </div>
-      </div>
-    `;
-  }).join("");
+        var detailHtml = "";
+        if (active) {
+          var tasksHtml = active.tasks.map(function(t) {
+            return '<div class="task-row">' +
+              '<label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;">' +
+                '<input type="checkbox" ' + (t.done ? "checked" : "") + ' onchange="toggleTask(\'' + esc(active.id) + '\',\'' + esc(t.id) + '\')" style="width:auto;margin:0;" />' +
+                '<span class="' + (t.done ? "task-done" : "") + '">' + esc(t.label) + '</span>' +
+              '</label>' +
+            '</div>';
+          }).join("") || '<div class="muted">Aucune tâche.</div>';
 
-  const clientOptions = state.clients.map(c => `<option value="${c.id}">${c.company}</option>`).join("");
-  const projectOptions = state.projects.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+          var forfaitActions = active.status !== "validé"
+            ? '<label>Montant du forfait (€)</label>' +
+              '<input id="forfaitInput-' + esc(active.id) + '" type="number" value="' + esc(active.proposedForfait || "") + '" />' +
+              '<div class="row mt-3">' +
+                '<button onclick="sendForfait(\'' + esc(active.id) + '\')">Envoyer au client</button>' +
+                (active.counterForfait != null ? '<button class="ok" onclick="acceptCounter(\'' + esc(active.id) + '\')">Accepter contre-offre (' + eur(active.counterForfait) + ')</button>' : '') +
+              '</div>'
+            : '<div class="badge b-ok mt-3">Forfait validé : ' + eur(active.agreedForfait) + '</div>';
 
-  const docList = state.docs.map(d => {
-    const cli = state.clients.find(c => c.id === d.clientId);
-    const prj = state.projects.find(p => p.id === d.projectId);
-    return `
-      <div class="doc-item">
-        <div>
-          <strong>${d.kind} ${d.ref}</strong> — ${fmtMoney(d.amount)}
-          <div class="muted">${cli ? cli.company : ""} • ${prj ? prj.title : ""} • ${d.fileName || "Document Abby"}</div>
-        </div>
-        <div class="row">
-          ${d.kind === "Facture"
-            ? `<button class="small ${d.paid ? "ok" : "warn"}" onclick="togglePaid('${d.id}')">${d.paid ? "Payée" : "En attente"}</button>`
-            : `<span class="badge b-info">Devis</span>`}
-          ${d.fileData ? `<a href="${d.fileData}" download="${d.fileName || "document.pdf"}"><button class="secondary small" type="button">Télécharger</button></a>` : ""}
-        </div>
-      </div>
-    `;
-  }).join("");
+          detailHtml =
+            '<div class="card">' +
+              '<div class="row" style="justify-content:space-between;"><h2>' + esc(active.title) + '</h2>' + badge(active.status) + '</div>' +
+              '<div class="grid-2 mt-3">' +
+                '<div>' +
+                  '<h3>Tâches</h3>' +
+                  '<div class="row"><input id="taskInput-' + esc(active.id) + '" type="text" placeholder="Nouvelle tâche..." style="flex:1;" /><button onclick="addTask(\'' + esc(active.id) + '\')">Ajouter</button></div>' +
+                  '<div class="mt-2" style="display:grid;gap:8px;">' + tasksHtml + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<h3>Forfait</h3>' +
+                  '<div class="muted">Proposé : <strong>' + eur(active.proposedForfait) + '</strong>' + (active.counterForfait != null ? ' • Contre-offre : <strong>' + eur(active.counterForfait) + '</strong>' : '') + '</div>' +
+                  forfaitActions +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
 
-  app.innerHTML = `
-    <div class="card">
-      <h2>Réglage du code PIN prestataire</h2>
-      <div class="row">
-        <input id="newPin" type="text" inputmode="numeric" value="${state.pin}" style="max-width:160px;" />
-        <button class="secondary small" onclick="savePin()">Enregistrer PIN</button>
-      </div>
-    </div>
+        app.innerHTML =
+          '<div class="grid-2">' +
+            '<div class="card">' +
+              '<h2>Nouveau chantier</h2>' +
+              '<label>Intitulé</label><input id="newPrjTitle" type="text" placeholder="Ex. Pose parquet" />' +
+              '<label>Client</label><select id="newPrjClient">' + clientOpts + '</select>' +
+              '<label>Lieu</label><input id="newPrjAddress" type="text" placeholder="Adresse" />' +
+              '<label>Forfait (€)</label><input id="newPrjForfait" type="number" placeholder="2500" />' +
+              '<button class="mt-3" onclick="addProject()">Créer</button>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h2>Nouvelle société cliente</h2>' +
+              '<label>Société</label><input id="newCompany" type="text" placeholder="Nom société" />' +
+              '<label>Contact</label><input id="newContact" type="text" placeholder="Nom contact" />' +
+              '<button class="secondary mt-3" onclick="addClient()">Ajouter client</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid-2">' + prjCards + '</div>' +
+          detailHtml;
+        return;
+      }
 
-    <h2>Fiches clients (création automatique)</h2>
-    ${clientCards || `<div class="card muted">Aucun client inscrit pour le moment.</div>`}
+      var list = state.projects.filter(function(p) { return p.clientId === state.session.clientId; });
+      if (!list.length) list = state.projects;
 
-    <h2>Chantiers & validation du forfait global</h2>
-    ${projectItems || `<div class="card muted">Aucun chantier pour le moment.</div>`}
+      app.innerHTML = list.map(function(p) {
+        var tasks = p.tasks.map(function(t) {
+          return '<div class="task-row"><span class="' + (t.done ? "task-done" : "") + '">' + (t.done ? "✓ " : "• ") + esc(t.label) + '</span></div>';
+        }).join("") || '<div class="muted">Aucune tâche.</div>';
 
-    <div class="card">
-      <h2>Importer un devis ou une facture Abby</h2>
-      <div class="grid">
-        <div class="field"><label>Client</label><select id="docClient">${clientOptions}</select></div>
-        <div class="field"><label>Chantier</label><select id="docProject">${projectOptions}</select></div>
-        <div class="field"><label>Type</label><select id="docKind"><option value="Facture">Facture</option><option value="Devis">Devis</option></select></div>
-        <div class="field"><label>Référence / numéro</label><input id="docRef" placeholder="ex. ABBY-2026-043" /></div>
-        <div class="field"><label>Montant (€)</label><input id="docAmount" type="number" step="0.01" /></div>
-        <div class="field"><label>Fichier (PDF ou image)</label><input id="docFile" type="file" accept="application/pdf,image/*" /></div>
-      </div>
-      <button onclick="importDoc()">Importer et partager au client</button>
-      <div style="margin-top:16px;">${docList || `<div class="muted">Aucun document importé.</div>`}</div>
-    </div>
-  `;
-}
+        var actions = p.status !== "validé"
+          ? '<div class="mt-3">' +
+              '<button class="ok" onclick="clientValidate(\'' + esc(p.id) + '\')">Valider le forfait (' + eur(p.proposedForfait) + ')</button>' +
+              '<label>Ou contre-proposition (€)</label>' +
+              '<div class="row"><input id="counterInput-' + esc(p.id) + '" type="number" placeholder="Montant" style="flex:1;" /><button class="secondary" onclick="clientCounter(\'' + esc(p.id) + '\')">Proposer</button></div>' +
+            '</div>'
+          : '<div class="badge b-ok mt-3">Forfait validé : ' + eur(p.agreedForfait) + '</div>';
 
-function savePin() {
-  const val = document.getElementById("newPin").value.trim();
-  if (val.length < 4) { alert("Choisissez au moins 4 chiffres."); return; }
-  state.pin = val;
-  saveState();
-  alert("Code PIN mis à jour.");
-}
+        return '<div class="card">' +
+          '<div class="row" style="justify-content:space-between;"><h3>' + esc(p.title) + '</h3>' + badge(p.status) + '</div>' +
+          '<div class="muted mt-2">Forfait proposé : <strong>' + eur(p.proposedForfait) + '</strong></div>' +
+          '<div class="mt-2" style="display:grid;gap:8px;">' + tasks + '</div>' +
+          actions +
+        '</div>';
+      }).join("");
+    }
 
-function toggleTaskDone(prjId, taskId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj) return;
-  const t = prj.tasks.find(x => x.id === taskId);
-  if (t) t.done = !t.done;
-  saveState();
-  render();
-}
-
-function updateProgress(prjId, val) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj) return;
-  prj.progress = Math.max(0, Math.min(100, Number(val) || 0));
-  saveState();
-  render();
-}
-
-function acceptProject(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj) return;
-  prj.agreedForfait = Number(prj.counterForfait ?? prj.proposedForfait ?? 0);
-  prj.status = "validé";
-  saveState();
-  render();
-}
-
-function counterProject(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj) return;
-  const amt = Number(document.getElementById("cp_amt_" + prjId).value);
-  const note = document.getElementById("cp_note_" + prjId).value.trim();
-  if (!amt || amt <= 0) { alert("Indiquez un montant valide."); return; }
-  prj.counterForfait = amt;
-  prj.counterNote = note;
-  prj.status = "contre-proposition";
-  saveState();
-  render();
-}
-
-function refuseProject(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj) return;
-  prj.counterNote = document.getElementById("cp_note_" + prjId).value.trim();
-  prj.status = "refusé";
-  saveState();
-  render();
-}
-
-function importDoc() {
-  const clientId = document.getElementById("docClient").value;
-  const projectId = document.getElementById("docProject").value;
-  const kind = document.getElementById("docKind").value;
-  const ref = document.getElementById("docRef").value.trim() || ("ABBY-" + Date.now().toString().slice(-4));
-  const amount = Number(document.getElementById("docAmount").value) || 0;
-  const fileInput = document.getElementById("docFile");
-  const file = fileInput.files && fileInput.files[0];
-
-  const finish = (fileData = "", fileName = "") => {
-    state.docs.unshift({
-      id: "doc_" + Date.now(),
-      clientId,
-      projectId,
-      kind,
-      ref,
-      amount,
-      paid: false,
-      fileName: fileName || (kind.toLowerCase() + "_" + ref + ".pdf"),
-      fileData
-    });
-    saveState();
     render();
-  };
-
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = () => finish(reader.result, file.name);
-    reader.readAsDataURL(file);
-  } else {
-    finish("", "");
-  }
-}
-
-function togglePaid(docId) {
-  const doc = state.docs.find(d => d.id === docId);
-  if (!doc) return;
-  doc.paid = !doc.paid;
-  saveState();
-  render();
-}
-
-function renderClient(app) {
-  const cli = state.clients.find(c => c.id === state.session.clientId);
-  if (!cli) { logout(); return; }
-  const fin = getClientFinancials(cli.id);
-  const paidRatio = fin.billed > 0 ? Math.min(100, Math.round((fin.paid / fin.billed) * 100)) : 0;
-
-  const prjCards = fin.prjs.map(p => {
-    const locked = p.status === "validé";
-    const tasksHtml = p.tasks.map(t => `
-      <div class="task-item">
-        <span>${t.label} ${t.done ? "✓" : ""}</span>
-        ${!locked ? `<button class="secondary small" onclick="removeTask('${p.id}','${t.id}')">Supprimer</button>` : ""}
-      </div>
-    `).join("");
-
-    return `
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <h3>${p.title}</h3>
-            <div class="muted">Forfait proposé : <strong>${fmtMoney(p.proposedForfait)}</strong>
-              ${p.counterForfait != null ? ` • Contre-proposition : <strong>${fmtMoney(p.counterForfait)}</strong>` : ""}
-              ${locked ? ` • Forfait verrouillé : <strong>${fmtMoney(p.agreedForfait ?? p.proposedForfait)}</strong>` : ""}
-            </div>
-          </div>
-          ${statusBadge(p.status)}
-        </div>
-        ${p.counterNote ? `<p class="muted">Message prestataire : ${p.counterNote}</p>` : ""}
-        <div class="gauge-wrap">
-          <div class="gauge-label"><span>Avancement</span><span>${p.progress}%</span></div>
-          <div class="gauge"><div style="width:${p.progress}%"></div></div>
-        </div>
-        <div style="margin:10px 0;">${tasksHtml || `<div class="muted">Aucune tâche ajoutée.</div>`}</div>
-        ${!locked ? `
-          <div class="row" style="margin-bottom:8px;">
-            <input id="newTask_${p.id}" type="text" placeholder="Nouvelle tâche à accomplir..." style="flex:1;min-width:200px;" />
-            <button class="secondary small" onclick="addTask('${p.id}')">Ajouter tâche</button>
-          </div>
-          <div class="row">
-            <input id="updForfait_${p.id}" type="number" step="0.01" value="${p.proposedForfait}" style="max-width:170px;" />
-            <button class="secondary small" onclick="updateForfait('${p.id}')">Mettre à jour forfait</button>
-            ${p.status === "contre-proposition" ? `<button class="ok small" onclick="acceptCounter('${p.id}')">Accepter contre-proposition</button>` : ""}
-          </div>
-        ` : `<div class="muted">Chantier validé : ajout de tâches et modification du forfait verrouillés.</div>`}
-      </div>
-    `;
-  }).join("");
-
-  const myDocs = state.docs.filter(d => d.clientId === cli.id).map(d => `
-    <div class="doc-item">
-      <div>
-        <strong>${d.kind} ${d.ref}</strong> — ${fmtMoney(d.amount)}
-        <div class="muted">${d.fileName || "Document Abby"}</div>
-      </div>
-      <div class="row">
-        ${d.kind === "Facture"
-          ? `<span class="badge ${d.paid ? "b-valid" : "b-pending"}">${d.paid ? "Payée" : "En attente"}</span>`
-          : `<span class="badge b-info">Devis</span>`}
-        ${d.fileData ? `<a href="${d.fileData}" download="${d.fileName || "document.pdf"}"><button class="secondary small" type="button">Télécharger</button></a>` : ""}
-      </div>
-    </div>
-  `).join("");
-
-  app.innerHTML = `
-    <div class="card">
-      <h2>${cli.company}</h2>
-      <div class="muted">${cli.legalForm} • SIRET : ${cli.siret} • ${cli.address}</div>
-      <div class="grid" style="margin-top:12px;">
-        <div><strong>Forfait validé :</strong> ${fmtMoney(fin.forfaitTotal)}</div>
-        <div><strong>Facturé :</strong> ${fmtMoney(fin.billed)}</div>
-        <div><strong>Payé :</strong> ${fmtMoney(fin.paid)}</div>
-        <div><strong>En attente :</strong> ${fmtMoney(fin.pending)}</div>
-      </div>
-      <div class="gauge-wrap">
-        <div class="gauge-label"><span>Règlement des factures</span><span>${paidRatio}%</span></div>
-        <div class="gauge ok"><div style="width:${paidRatio}%"></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Proposer un nouveau chantier (forfait global)</h2>
-      <div class="grid">
-        <div class="field"><label>Intitulé du chantier</label><input id="newPrjTitle" placeholder="ex. Rénovation entrée" /></div>
-        <div class="field"><label>Forfait global proposé (€)</label><input id="newPrjForfait" type="number" step="0.01" placeholder="1500" /></div>
-      </div>
-      <div class="field"><label>Première tâche (optionnel)</label><input id="newPrjTask" placeholder="ex. Préparation murs et peinture" /></div>
-      <button onclick="createProject()">Créer le chantier</button>
-    </div>
-
-    <h2>Mes chantiers</h2>
-    ${prjCards || `<div class="card muted">Aucun chantier créé.</div>`}
-
-    <div class="card">
-      <h2>Devis & factures Abby</h2>
-      ${myDocs || `<div class="muted">Aucun document partagé pour le moment.</div>`}
-    </div>
-  `;
-}
-
-function createProject() {
-  const title = document.getElementById("newPrjTitle").value.trim();
-  const forfait = Number(document.getElementById("newPrjForfait").value);
-  const firstTask = document.getElementById("newPrjTask").value.trim();
-  if (!title || !forfait || forfait <= 0) {
-    alert("Indiquez un intitulé et un forfait global valide.");
-    return;
-  }
-  state.projects.unshift({
-    id: "prj_" + Date.now(),
-    clientId: state.session.clientId,
-    title,
-    proposedForfait: forfait,
-    agreedForfait: null,
-    counterForfait: null,
-    counterNote: "",
-    status: "brouillon",
-    progress: 0,
-    notes: "",
-    tasks: firstTask ? [{ id: "t_" + Date.now(), label: firstTask, done: false }] : []
-  });
-  saveState();
-  render();
-}
-
-function addTask(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj || prj.status === "validé") return;
-  const input = document.getElementById("newTask_" + prjId);
-  const label = input.value.trim();
-  if (!label) return;
-  prj.tasks.push({ id: "t_" + Date.now(), label, done: false });
-  saveState();
-  render();
-}
-
-function removeTask(prjId, taskId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj || prj.status === "validé") return;
-  prj.tasks = prj.tasks.filter(t => t.id !== taskId);
-  saveState();
-  render();
-}
-
-function updateForfait(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj || prj.status === "validé") return;
-  const val = Number(document.getElementById("updForfait_" + prjId).value);
-  if (!val || val <= 0) { alert("Montant invalide."); return; }
-  prj.proposedForfait = val;
-  prj.status = "brouillon";
-  saveState();
-  render();
-}
-
-function acceptCounter(prjId) {
-  const prj = state.projects.find(p => p.id === prjId);
-  if (!prj || prj.counterForfait == null) return;
-  prj.proposedForfait = prj.counterForfait;
-  prj.agreedForfait = prj.counterForfait;
-  prj.status = "validé";
-  saveState();
-  render();
-}
-
-render();
-</script>
+  </script>
 </body>
+</html>
