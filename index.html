@@ -6,133 +6,352 @@
   <title>ChantierPulse</title>
   <style>
     :root {
-      --bg: #f6f8fb;
+      --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-soft: #f0f4f9;
+      --surface-soft: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --primary: #0f4c81;
+      --primary-dark: #09355c;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
       --ok: #15803d;
       --ok-soft: #dcfce7;
       --warn: #b45309;
       --warn-soft: #fef3c7;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
-      --border: #e2e8f0;
-      --radius: 14px;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--bg) 180px);
+      min-height: 100vh;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
+
+    /* Animation d'ouverture bâtiment */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(145deg, #092c4c 0%, #0f4c81 60%, #1e293b 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-svg {
+      width: 170px;
+      height: 140px;
+      overflow: visible;
+    }
+    .beam-draw {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: drawLine 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .beam-draw-2 {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: drawLine 0.85s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .load-drop {
+      transform: translateY(-28px);
+      opacity: 0;
+      animation: dropIn 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-title {
+      margin: 14px 0 4px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.5s 0.55s ease forwards;
+    }
+    .splash-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      opacity: 0;
+      animation: fadeUp 0.5s 0.7s ease forwards;
+    }
+    .splash-bar {
+      width: 180px;
+      height: 4px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .splash-bar > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #f59e0b;
+      border-radius: 999px;
+      animation: fillBar 1.45s ease-in-out forwards;
+    }
+    .splash-skip {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    @keyframes dropIn { to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fillBar { to { width: 100%; } }
+
+    /* Header & Layout */
     header {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .brand { font-weight: 700; font-size: 18px; color: var(--primary); }
-    .container { max-width: 960px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-    h2 { margin: 0 0 10px; font-size: 17px; }
-    h3 { margin: 0 0 8px; font-size: 15px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: var(--primary); letter-spacing: -0.01em; }
+    .brand-tag { font-size: 11px; color: var(--muted); display: block; line-height: 1.1; }
+
+    .container { max-width: 980px; margin: 22px auto 40px; padding: 0 16px; display: grid; gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-soft { background: var(--surface-soft); }
+
+    h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
     .muted { color: var(--muted); font-size: 13px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    .small { font-size: 12px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; margin-bottom: 5px; color: #334155; }
     input, select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 15px;
       background: #fff;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+    }
+
     button {
-      padding: 10px 14px;
-      border-radius: 10px;
+      padding: 11px 15px;
+      border-radius: 11px;
       border: 1px solid var(--primary);
       background: var(--primary);
       color: #fff;
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
-    button.secondary { background: var(--surface); color: var(--primary); }
-    button.ghost { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+    button:hover { background: var(--primary-dark); }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #fff; color: var(--primary); border-color: var(--primary); }
+    button.secondary:hover { background: #f0f7ff; }
+    button.ghost { background: #f1f5f9; color: var(--text); border-color: var(--border); }
+    button.ghost:hover { background: #e2e8f0; }
     button.ok { background: var(--ok); border-color: var(--ok); }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    button.danger:hover { background: #fecaca; }
+    button.sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { justify-content: space-between; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .b-draft { background: var(--surface-soft); color: var(--muted); }
+    .mt-4 { margin-top: 16px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .b-draft { background: #f1f5f9; color: #475569; }
     .b-sent { background: var(--warn-soft); color: var(--warn); }
     .b-ok { background: var(--ok-soft); color: var(--ok); }
     .b-alert { background: var(--danger-soft); color: var(--danger); }
+
+    .progress-track {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #0284c7);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .task-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
       background: var(--surface-soft);
+      border: 1px solid #e2e8f0;
       font-size: 14px;
     }
     .task-done { text-decoration: line-through; color: var(--muted); }
     .err { color: var(--danger); font-size: 13px; margin-top: 8px; font-weight: 600; }
+    .price-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
+  <!-- Animation d'ouverture thème bâtiment -->
+  <div id="splash">
+    <svg class="splash-svg" viewBox="0 0 180 140" fill="none">
+      <!-- Grue / charpente -->
+      <line class="beam-draw" x1="36" y1="128" x2="36" y2="20" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+      <line class="beam-draw-2" x1="20" y1="26" x2="156" y2="26" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+      <line class="beam-draw-2" x1="36" y1="54" x2="128" y2="26" stroke="#93c5fd" stroke-width="2.5"/>
+      <!-- Bâtiment en cours -->
+      <rect class="beam-draw-2" x="76" y="76" width="68" height="52" rx="4" stroke="#ffffff" stroke-width="3"/>
+      <line class="beam-draw" x1="76" y1="102" x2="144" y2="102" stroke="#93c5fd" stroke-width="2"/>
+      <line class="beam-draw" x1="110" y1="76" x2="110" y2="128" stroke="#93c5fd" stroke-width="2"/>
+      <!-- Câble & charge -->
+      <g class="load-drop">
+        <line x1="132" y1="26" x2="132" y2="56" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="122" y="56" width="20" height="14" rx="2" fill="#f59e0b"/>
+      </g>
+      <line x1="16" y1="128" x2="164" y2="128" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="splash-title">ChantierPulse</div>
+    <div class="splash-sub">Pilotage de chantiers &amp; forfaits B2B</div>
+    <div class="splash-bar"><i></i></div>
+    <button class="splash-skip" onclick="hideSplash()">Entrer directement</button>
+  </div>
+
   <header>
-    <div class="brand">ChantierPulse</div>
+    <div class="brand-wrap">
+      <div class="brand-icon" onclick="replaySplash()" title="Revoir l'animation" style="cursor:pointer;">CP</div>
+      <div>
+        <span class="brand">ChantierPulse</span>
+        <span class="brand-tag">Suivi bâtiment &amp; sociétés</span>
+      </div>
+    </div>
     <div id="headerActions" class="row"></div>
   </header>
+
   <main class="container" id="app"></main>
 
   <script>
     window.onerror = function(msg, url, line) {
+      hideSplash();
       var el = document.getElementById("app");
       if (el) el.innerHTML = '<div class="card"><div class="err">Erreur script ligne ' + line + ' : ' + msg + '</div></div>';
     };
 
+    function hideSplash() {
+      var sp = document.getElementById("splash");
+      if (sp) sp.classList.add("hide");
+    }
+
+    function replaySplash() {
+      var sp = document.getElementById("splash");
+      if (!sp) return;
+      sp.classList.remove("hide");
+      setTimeout(hideSplash, 1700);
+    }
+
+    setTimeout(hideSplash, 1750);
+
     var PIN_PRO = "1234";
-    var STORAGE_KEY = "chantierpulse_v2";
+    var STORAGE_KEY = "chantierpulse_v3";
 
     function loadState() {
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (typeof parsed.showArchived !== "boolean") parsed.showArchived = false;
+          return parsed;
+        }
       } catch (e) {}
       return {
         session: null,
         selectedProjectId: "prj-demo",
+        showArchived: false,
         clients: [
-          { id: "cli-demo", company: "Entreprise Demo", contact: "Contact Client" }
+          { id: "cli-demo", company: "Bâtiment Jura Pro", contact: "Marc Laurent" }
         ],
         projects: [
           {
             id: "prj-demo",
-            title: "Rénovation intérieure - Lot 1",
+            title: "Rénovation parquet & cloisons - Lot A",
             clientId: "cli-demo",
             address: "39120 Neublans-Abergement",
-            proposedForfait: 2400,
+            proposedForfait: 3200,
             agreedForfait: null,
             counterForfait: null,
             status: "brouillon",
+            archived: false,
             tasks: [
-              { id: "t1", label: "Préparation chantier", done: true },
-              { id: "t2", label: "Pose et finitions", done: false }
+              { id: "t1", label: "Préparation support & ragréage", done: true },
+              { id: "t2", label: "Pose revêtement & plinthes", done: false }
             ]
           }
         ]
@@ -148,19 +367,30 @@
     }
 
     function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function eur(v) {
       if (v === null || v === undefined || v === "") return "-";
-      return Number(v) + " €";
+      return Number(v).toLocaleString("fr-FR") + " €";
     }
 
-    function badge(st) {
+    function badge(st, archived) {
+      if (archived) return '<span class="badge b-draft">Archivé</span>';
       if (st === "validé") return '<span class="badge b-ok">Validé</span>';
       if (st === "contre-proposition") return '<span class="badge b-alert">Contre-offre</span>';
       if (st === "envoyé") return '<span class="badge b-sent">Envoyé</span>';
       return '<span class="badge b-draft">Brouillon</span>';
+    }
+
+    function progressPct(tasks) {
+      if (!tasks || !tasks.length) return 0;
+      var done = tasks.filter(function(t) { return t.done; }).length;
+      return Math.round((done / tasks.length) * 100);
     }
 
     function logout() {
@@ -172,7 +402,7 @@
     function loginPro() {
       var pin = document.getElementById("pinInput").value.trim();
       if (pin !== PIN_PRO) {
-        document.getElementById("authErr").textContent = "PIN incorrect (par défaut : 1234).";
+        document.getElementById("authErr").textContent = "Code PIN incorrect (par défaut : 1234).";
         return;
       }
       state.session = { role: "pro" };
@@ -180,8 +410,8 @@
       render();
     }
 
-    function loginClient() {
-      var company = document.getElementById("clientCompany").value.trim() || "Client Société";
+    function loginSociety() {
+      var company = document.getElementById("societyName").value.trim() || "Société";
       var client = state.clients.find(function(c) { return c.company.toLowerCase() === company.toLowerCase(); });
       if (!client) {
         client = { id: "cli-" + Date.now(), company: company, contact: "" };
@@ -217,6 +447,7 @@
         agreedForfait: null,
         counterForfait: null,
         status: "brouillon",
+        archived: false,
         tasks: []
       });
       state.selectedProjectId = id;
@@ -230,202 +461,40 @@
       render();
     }
 
+    function toggleArchiveProject(id) {
+      var prj = state.projects.find(function(p) { return p.id === id; });
+      if (!prj) return;
+      prj.archived = !prj.archived;
+      if (prj.archived && state.selectedProjectId === id) {
+        var nextActive = state.projects.find(function(p) { return !p.archived; });
+        state.selectedProjectId = nextActive ? nextActive.id : null;
+      } else if (!prj.archived) {
+        state.selectedProjectId = id;
+      }
+      saveState();
+      render();
+    }
+
+    function deleteProject(id) {
+      var prj = state.projects.find(function(p) { return p.id === id; });
+      if (!prj) return;
+      if (!confirm("Supprimer définitivement le chantier « " + prj.title + " » ?")) return;
+      state.projects = state.projects.filter(function(p) { return p.id !== id; });
+      if (state.selectedProjectId === id) {
+        var nextActive = state.projects.find(function(p) { return !p.archived; });
+        state.selectedProjectId = nextActive ? nextActive.id : null;
+      }
+      saveState();
+      render();
+    }
+
+    function toggleArchivedView() {
+      state.showArchived = !state.showArchived;
+      saveState();
+      render();
+    }
+
     function addTask(prjId) {
       var inp = document.getElementById("taskInput-" + prjId);
       var label = inp ? inp.value.trim() : "";
-      if (!label) return;
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      prj.tasks.push({ id: "t-" + Date.now(), label: label, done: false });
-      saveState();
-      render();
-    }
-
-    function toggleTask(prjId, taskId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      var t = prj.tasks.find(function(x) { return x.id === taskId; });
-      if (!t) return;
-      t.done = !t.done;
-      saveState();
-      render();
-    }
-
-    function sendForfait(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj || prj.status === "validé") return;
-      var val = Number(document.getElementById("forfaitInput-" + prjId).value);
-      if (!val || val <= 0) return;
-      prj.proposedForfait = val;
-      prj.status = "envoyé";
-      saveState();
-      render();
-    }
-
-    function acceptCounter(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj || prj.counterForfait == null) return;
-      prj.proposedForfait = prj.counterForfait;
-      prj.agreedForfait = prj.counterForfait;
-      prj.status = "validé";
-      saveState();
-      render();
-    }
-
-    function clientValidate(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      prj.agreedForfait = prj.proposedForfait;
-      prj.counterForfait = null;
-      prj.status = "validé";
-      saveState();
-      render();
-    }
-
-    function clientCounter(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      var val = Number(document.getElementById("counterInput-" + prjId).value);
-      if (!val || val <= 0) return;
-      prj.counterForfait = val;
-      prj.status = "contre-proposition";
-      saveState();
-      render();
-    }
-
-    function render() {
-      var head = document.getElementById("headerActions");
-      var app = document.getElementById("app");
-
-      if (!state.session) {
-        head.innerHTML = '<span class="muted">Suivi B2B</span>';
-        app.innerHTML =
-          '<div class="grid-2">' +
-            '<div class="card">' +
-              '<h2>Espace Prestataire</h2>' +
-              '<p class="muted">Gestion des clients, chantiers, tâches et forfaits.</p>' +
-              '<label>Code PIN</label>' +
-              '<input id="pinInput" type="password" inputmode="numeric" placeholder="1234" />' +
-              '<button class="mt-3" onclick="loginPro()">Connexion Prestataire</button>' +
-              '<div id="authErr" class="err"></div>' +
-            '</div>' +
-            '<div class="card">' +
-              '<h2>Espace Client</h2>' +
-              '<p class="muted">Suivi des tâches et validation du forfait.</p>' +
-              '<label>Nom de la société</label>' +
-              '<input id="clientCompany" type="text" placeholder="Ex. Entreprise Demo" />' +
-              '<button class="secondary mt-3" onclick="loginClient()">Accéder à l\'Espace Client</button>' +
-            '</div>' +
-          '</div>';
-        return;
-      }
-
-      head.innerHTML =
-        '<span class="badge b-ok">' + (state.session.role === "pro" ? "Prestataire" : esc(state.session.company)) + '</span>' +
-        '<button class="ghost" onclick="logout()">Déconnexion</button>';
-
-      if (state.session.role === "pro") {
-        var active = state.projects.find(function(p) { return p.id === state.selectedProjectId; }) || state.projects[0] || null;
-        var clientOpts = state.clients.map(function(c) {
-          return '<option value="' + esc(c.id) + '">' + esc(c.company) + '</option>';
-        }).join("");
-
-        var prjCards = state.projects.map(function(p) {
-          var cli = state.clients.find(function(c) { return c.id === p.clientId; });
-          var done = p.tasks.filter(function(t) { return t.done; }).length;
-          return '<div class="card">' +
-            '<div class="row" style="justify-content:space-between;"><strong>' + esc(p.title) + '</strong>' + badge(p.status) + '</div>' +
-            '<div class="muted mt-2">Client : ' + esc(cli ? cli.company : "-") + ' • Tâches : ' + done + '/' + p.tasks.length + ' • Forfait : ' + eur(p.proposedForfait) + '</div>' +
-            '<button class="ghost mt-2" onclick="selectProject(\'' + esc(p.id) + '\')">Gérer</button>' +
-          '</div>';
-        }).join("");
-
-        var detailHtml = "";
-        if (active) {
-          var tasksHtml = active.tasks.map(function(t) {
-            return '<div class="task-row">' +
-              '<label style="margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;">' +
-                '<input type="checkbox" ' + (t.done ? "checked" : "") + ' onchange="toggleTask(\'' + esc(active.id) + '\',\'' + esc(t.id) + '\')" style="width:auto;margin:0;" />' +
-                '<span class="' + (t.done ? "task-done" : "") + '">' + esc(t.label) + '</span>' +
-              '</label>' +
-            '</div>';
-          }).join("") || '<div class="muted">Aucune tâche.</div>';
-
-          var forfaitActions = active.status !== "validé"
-            ? '<label>Montant du forfait (€)</label>' +
-              '<input id="forfaitInput-' + esc(active.id) + '" type="number" value="' + esc(active.proposedForfait || "") + '" />' +
-              '<div class="row mt-3">' +
-                '<button onclick="sendForfait(\'' + esc(active.id) + '\')">Envoyer au client</button>' +
-                (active.counterForfait != null ? '<button class="ok" onclick="acceptCounter(\'' + esc(active.id) + '\')">Accepter contre-offre (' + eur(active.counterForfait) + ')</button>' : '') +
-              '</div>'
-            : '<div class="badge b-ok mt-3">Forfait validé : ' + eur(active.agreedForfait) + '</div>';
-
-          detailHtml =
-            '<div class="card">' +
-              '<div class="row" style="justify-content:space-between;"><h2>' + esc(active.title) + '</h2>' + badge(active.status) + '</div>' +
-              '<div class="grid-2 mt-3">' +
-                '<div>' +
-                  '<h3>Tâches</h3>' +
-                  '<div class="row"><input id="taskInput-' + esc(active.id) + '" type="text" placeholder="Nouvelle tâche..." style="flex:1;" /><button onclick="addTask(\'' + esc(active.id) + '\')">Ajouter</button></div>' +
-                  '<div class="mt-2" style="display:grid;gap:8px;">' + tasksHtml + '</div>' +
-                '</div>' +
-                '<div>' +
-                  '<h3>Forfait</h3>' +
-                  '<div class="muted">Proposé : <strong>' + eur(active.proposedForfait) + '</strong>' + (active.counterForfait != null ? ' • Contre-offre : <strong>' + eur(active.counterForfait) + '</strong>' : '') + '</div>' +
-                  forfaitActions +
-                '</div>' +
-              '</div>' +
-            '</div>';
-        }
-
-        app.innerHTML =
-          '<div class="grid-2">' +
-            '<div class="card">' +
-              '<h2>Nouveau chantier</h2>' +
-              '<label>Intitulé</label><input id="newPrjTitle" type="text" placeholder="Ex. Pose parquet" />' +
-              '<label>Client</label><select id="newPrjClient">' + clientOpts + '</select>' +
-              '<label>Lieu</label><input id="newPrjAddress" type="text" placeholder="Adresse" />' +
-              '<label>Forfait (€)</label><input id="newPrjForfait" type="number" placeholder="2500" />' +
-              '<button class="mt-3" onclick="addProject()">Créer</button>' +
-            '</div>' +
-            '<div class="card">' +
-              '<h2>Nouvelle société cliente</h2>' +
-              '<label>Société</label><input id="newCompany" type="text" placeholder="Nom société" />' +
-              '<label>Contact</label><input id="newContact" type="text" placeholder="Nom contact" />' +
-              '<button class="secondary mt-3" onclick="addClient()">Ajouter client</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="grid-2">' + prjCards + '</div>' +
-          detailHtml;
-        return;
-      }
-
-      var list = state.projects.filter(function(p) { return p.clientId === state.session.clientId; });
-      if (!list.length) list = state.projects;
-
-      app.innerHTML = list.map(function(p) {
-        var tasks = p.tasks.map(function(t) {
-          return '<div class="task-row"><span class="' + (t.done ? "task-done" : "") + '">' + (t.done ? "✓ " : "• ") + esc(t.label) + '</span></div>';
-        }).join("") || '<div class="muted">Aucune tâche.</div>';
-
-        var actions = p.status !== "validé"
-          ? '<div class="mt-3">' +
-              '<button class="ok" onclick="clientValidate(\'' + esc(p.id) + '\')">Valider le forfait (' + eur(p.proposedForfait) + ')</button>' +
-              '<label>Ou contre-proposition (€)</label>' +
-              '<div class="row"><input id="counterInput-' + esc(p.id) + '" type="number" placeholder="Montant" style="flex:1;" /><button class="secondary" onclick="clientCounter(\'' + esc(p.id) + '\')">Proposer</button></div>' +
-            '</div>'
-          : '<div class="badge b-ok mt-3">Forfait validé : ' + eur(p.agreedForfait) + '</div>';
-
-        return '<div class="card">' +
-          '<div class="row" style="justify-content:space-between;"><h3>' + esc(p.title) + '</h3>' + badge(p.status) + '</div>' +
-          '<div class="muted mt-2">Forfait proposé : <strong>' + eur(p.proposedForfait) + '</strong></div>' +
-          '<div class="mt-2" style="display:grid;gap:8px;">' + tasks + '</div>' +
-          actions +
-        '</div>';
-      }).join("");
-    }
-
-    render();
-  </script>
-</body>
-</html>
+      if (!
