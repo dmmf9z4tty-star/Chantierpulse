@@ -33,7 +33,7 @@
       line-height: 1.5;
     }
 
-    /* Animation ouverture batiment 100% CSS */
+    /* Animation d'ouverture batiment */
     #splash {
       position: fixed;
       inset: 0;
@@ -46,13 +46,10 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
-      animation: splashAutoHide 0.4s ease 1.5s forwards;
+      transition: opacity 0.35s ease;
     }
-    #splash.done {
-      display: none;
-    }
-    @keyframes splashAutoHide {
-      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splash.hidden-splash {
+      display: none !important;
     }
     .rig {
       position: relative;
@@ -69,7 +66,7 @@
       height: 0;
       background: #f59e0b;
       border-radius: 3px 3px 0 0;
-      animation: growMast 0.65s ease-out forwards;
+      animation: growMast 0.6s ease-out forwards;
     }
     .jib {
       position: absolute;
@@ -79,7 +76,7 @@
       height: 6px;
       background: #ffffff;
       border-radius: 3px;
-      animation: growJib 0.55s 0.25s ease-out forwards;
+      animation: growJib 0.5s 0.2s ease-out forwards;
     }
     .tower {
       position: absolute;
@@ -91,7 +88,7 @@
       border: 2px solid #93c5fd;
       border-bottom: none;
       border-radius: 4px 4px 0 0;
-      animation: growTower 0.65s 0.3s ease-out forwards;
+      animation: growTower 0.6s 0.25s ease-out forwards;
     }
     @keyframes growMast { to { height: 96px; } }
     @keyframes growJib { to { width: 104px; } }
@@ -101,17 +98,17 @@
     .splash-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
     .splash-skip {
       margin-top: 20px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.4);
       color: #fff;
       font-size: 13px;
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
       cursor: pointer;
     }
 
     header {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
       position: sticky;
@@ -220,12 +217,12 @@
     </div>
     <div class="splash-title">ChantierPulse</div>
     <div class="splash-sub">Pilotage de chantiers et forfaits B2B</div>
-    <button type="button" class="splash-skip" onclick="closeSplash()">Entrer directement</button>
+    <button type="button" id="skipBtn" class="splash-skip">Entrer directement</button>
   </div>
 
   <header>
     <div class="brand-wrap">
-      <div class="brand-icon" onclick="openSplash()" title="Revoir l'animation">CP</div>
+      <div class="brand-icon" id="replayBtn" title="Revoir l'animation">CP</div>
       <div>
         <span class="brand">ChantierPulse</span>
         <span class="brand-tag">Suivi batiment et societes</span>
@@ -237,314 +234,25 @@
   <main class="container" id="app"></main>
 
   <script>
-    function closeSplash() {
+    var memoryStore = {};
+
+    function hideSplashNow() {
       var sp = document.getElementById("splash");
-      if (sp) sp.classList.add("done");
+      if (sp) sp.classList.add("hidden-splash");
     }
 
-    function openSplash() {
+    function showSplashNow() {
       var sp = document.getElementById("splash");
       if (!sp) return;
-      sp.classList.remove("done");
-      setTimeout(closeSplash, 1700);
+      sp.classList.remove("hidden-splash");
+      setTimeout(hideSplashNow, 1500);
     }
 
-    setTimeout(closeSplash, 1850);
-
-    window.onerror = function(msg, url, line) {
-      closeSplash();
-      var el = document.getElementById("app");
-      if (el) el.innerHTML = '<div class="card"><div class="err">Erreur ligne ' + line + ' : ' + msg + '</div></div>';
-    };
-
-    var PIN_PRO = "1234";
-    var STORAGE_KEY = "chantierpulse_v4";
-
-    function loadState() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (typeof parsed.showArchived !== "boolean") parsed.showArchived = false;
-          return parsed;
-        }
-      } catch (e) {}
-      return {
-        session: null,
-        selectedProjectId: "prj-demo",
-        showArchived: false,
-        clients: [
-          { id: "cli-demo", company: "Batiment Jura Pro", contact: "Marc Laurent" }
-        ],
-        projects: [
-          {
-            id: "prj-demo",
-            title: "Renovation parquet et cloisons - Lot A",
-            clientId: "cli-demo",
-            address: "39120 Neublans-Abergement",
-            proposedForfait: 3200,
-            agreedForfait: null,
-            counterForfait: null,
-            status: "brouillon",
-            archived: false,
-            tasks: [
-              { id: "t1", label: "Preparation support et ragreage", done: true },
-              { id: "t2", label: "Pose revetement et plinthes", done: false }
-            ]
-          }
-        ]
-      };
-    }
-
-    var state = loadState();
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function eur(v) {
-      if (v === null || v === undefined || v === "") return "-";
-      return Number(v).toLocaleString("fr-FR") + " EUR";
-    }
-
-    function badge(st, archived) {
-      if (archived) return '<span class="badge b-draft">Archive</span>';
-      if (st === "valide") return '<span class="badge b-ok">Valide</span>';
-      if (st === "contre-proposition") return '<span class="badge b-alert">Contre-offre</span>';
-      if (st === "envoye") return '<span class="badge b-sent">Envoye</span>';
-      return '<span class="badge b-draft">Brouillon</span>';
-    }
-
-    function progressPct(tasks) {
-      if (!tasks || !tasks.length) return 0;
-      var done = tasks.filter(function(t) { return t.done; }).length;
-      return Math.round((done / tasks.length) * 100);
-    }
-
-    function logout() {
-      state.session = null;
-      saveState();
-      render();
-    }
-
-    function loginPro() {
-      var pin = document.getElementById("pinInput").value.trim();
-      if (pin !== PIN_PRO) {
-        document.getElementById("authErr").textContent = "Code PIN incorrect (par defaut : 1234).";
-        return;
-      }
-      state.session = { role: "pro" };
-      saveState();
-      render();
-    }
-
-    function loginSociety() {
-      var company = document.getElementById("societyName").value.trim() || "Societe";
-      var client = state.clients.find(function(c) { return c.company.toLowerCase() === company.toLowerCase(); });
-      if (!client) {
-        client = { id: "cli-" + Date.now(), company: company, contact: "" };
-        state.clients.push(client);
-      }
-      state.session = { role: "client", clientId: client.id, company: client.company };
-      saveState();
-      render();
-    }
-
-    function addClient() {
-      var company = document.getElementById("newCompany").value.trim();
-      var contact = document.getElementById("newContact").value.trim();
-      if (!company) return;
-      state.clients.push({ id: "cli-" + Date.now(), company: company, contact: contact });
-      saveState();
-      render();
-    }
-
-    function addProject() {
-      var title = document.getElementById("newPrjTitle").value.trim();
-      var clientId = document.getElementById("newPrjClient").value;
-      var address = document.getElementById("newPrjAddress").value.trim();
-      var forfait = Number(document.getElementById("newPrjForfait").value) || 0;
-      if (!title) return;
-      var id = "prj-" + Date.now();
-      state.projects.unshift({
-        id: id,
-        title: title,
-        clientId: clientId,
-        address: address,
-        proposedForfait: forfait,
-        agreedForfait: null,
-        counterForfait: null,
-        status: "brouillon",
-        archived: false,
-        tasks: []
+    var skipEl = document.getElementById("skipBtn");
+    if (skipEl) {
+      skipEl.addEventListener("click", hideSplashNow);
+      skipEl.addEventListener("touchend", function(e) {
+        e.preventDefault();
+        hideSplashNow();
       });
-      state.selectedProjectId = id;
-      saveState();
-      render();
     }
-
-    function selectProject(id) {
-      state.selectedProjectId = id;
-      saveState();
-      render();
-    }
-
-    function toggleArchiveProject(id) {
-      var prj = state.projects.find(function(p) { return p.id === id; });
-      if (!prj) return;
-      prj.archived = !prj.archived;
-      if (prj.archived && state.selectedProjectId === id) {
-        var nextActive = state.projects.find(function(p) { return !p.archived; });
-        state.selectedProjectId = nextActive ? nextActive.id : null;
-      } else if (!prj.archived) {
-        state.selectedProjectId = id;
-      }
-      saveState();
-      render();
-    }
-
-    function deleteProject(id) {
-      var prj = state.projects.find(function(p) { return p.id === id; });
-      if (!prj) return;
-      if (!confirm("Supprimer definitivement le chantier « " + prj.title + " » ?")) return;
-      state.projects = state.projects.filter(function(p) { return p.id !== id; });
-      if (state.selectedProjectId === id) {
-        var nextActive = state.projects.find(function(p) { return !p.archived; });
-        state.selectedProjectId = nextActive ? nextActive.id : null;
-      }
-      saveState();
-      render();
-    }
-
-    function toggleArchivedView() {
-      state.showArchived = !state.showArchived;
-      saveState();
-      render();
-    }
-
-    function addTask(prjId) {
-      var inp = document.getElementById("taskInput-" + prjId);
-      var label = inp ? inp.value.trim() : "";
-      if (!label) return;
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      prj.tasks.push({ id: "t-" + Date.now(), label: label, done: false });
-      saveState();
-      render();
-    }
-
-    function toggleTask(prjId, taskId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      var t = prj.tasks.find(function(x) { return x.id === taskId; });
-      if (!t) return;
-      t.done = !t.done;
-      saveState();
-      render();
-    }
-
-    function sendForfait(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj || prj.status === "valide") return;
-      var val = Number(document.getElementById("forfaitInput-" + prjId).value);
-      if (!val || val <= 0) return;
-      prj.proposedForfait = val;
-      prj.status = "envoye";
-      saveState();
-      render();
-    }
-
-    function acceptCounter(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj || prj.counterForfait == null) return;
-      prj.proposedForfait = prj.counterForfait;
-      prj.agreedForfait = prj.counterForfait;
-      prj.status = "valide";
-      saveState();
-      render();
-    }
-
-    function clientValidate(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      prj.agreedForfait = prj.proposedForfait;
-      prj.counterForfait = null;
-      prj.status = "valide";
-      saveState();
-      render();
-    }
-
-    function clientCounter(prjId) {
-      var prj = state.projects.find(function(p) { return p.id === prjId; });
-      if (!prj) return;
-      var val = Number(document.getElementById("counterInput-" + prjId).value);
-      if (!val || val <= 0) return;
-      prj.counterForfait = val;
-      prj.status = "contre-proposition";
-      saveState();
-      render();
-    }
-
-    function render() {
-      var head = document.getElementById("headerActions");
-      var app = document.getElementById("app");
-      if (!head || !app) return;
-
-      if (!state.session) {
-        head.innerHTML = '<span class="muted small">Portail B2B</span>';
-        app.innerHTML =
-          '<div class="grid-2">' +
-            '<div class="card">' +
-              '<h2>Espace Prestataire</h2>' +
-              '<p class="muted">Creez vos chantiers, suivez l\'avancement des postes et negociez les forfaits.</p>' +
-              '<label>Code PIN</label>' +
-              '<input id="pinInput" type="password" inputmode="numeric" placeholder="1234" />' +
-              '<button type="button" class="mt-3" style="width:100%;" onclick="loginPro()">Connexion Prestataire</button>' +
-              '<div id="authErr" class="err"></div>' +
-            '</div>' +
-            '<div class="card">' +
-              '<h2>Espace Societe</h2>' +
-              '<p class="muted">Consultez l\'avancement de vos chantiers et validez ou ajustez les forfaits.</p>' +
-              '<label>Nom de la societe</label>' +
-              '<input id="societyName" type="text" placeholder="Ex. Batiment Jura Pro" />' +
-              '<button type="button" class="secondary mt-3" style="width:100%;" onclick="loginSociety()">Acceder a l\'Espace Societe</button>' +
-            '</div>' +
-          '</div>';
-        return;
-      }
-
-      head.innerHTML =
-        '<span class="badge b-ok">' + (state.session.role === "pro" ? "Prestataire" : "Societe : " + esc(state.session.company)) + '</span>' +
-        '<button type="button" class="ghost sm" onclick="logout()">Deconnexion</button>';
-
-      if (state.session.role === "pro") {
-        var activeProjects = state.projects.filter(function(p) { return !p.archived; });
-        var archivedProjects = state.projects.filter(function(p) { return p.archived; });
-        var active = activeProjects.find(function(p) { return p.id === state.selectedProjectId; }) || activeProjects[0] || null;
-
-        var clientOpts = state.clients.map(function(c) {
-          return '<option value="' + esc(c.id) + '">' + esc(c.company) + '</option>';
-        }).join("");
-
-        var prjCards = activeProjects.map(function(p) {
-          var cli = state.clients.find(function(c) { return c.id === p.clientId; });
-          var done = p.tasks.filter(function(t) { return t.done; }).length;
-          var pct = progressPct(p.tasks);
-          var isSelected = active && active.id === p.id;
-          return '<div class="card" style="' + (isSelected ? 'border-color:var(--primary);' : '') + '">' +
-            '<div class="row between"><strong>' + esc(p.title) + '</strong>' + badge(p.status, false) + '</div>' +
-            '<div class="muted mt-2">Societe : <strong>' + esc(cli ? cli.company : "-") + '</strong>' + (p.address ? ' - ' + esc(p.address) : '') + '</div>' +
-            '<div class="muted mt-2">Avancement : ' + done + '/' + p.tasks.length + ' (' + pct + '%) - Forfait : <strong>' + eur(p.proposedForfait) + '</strong></div>' +
-            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-            '<div class="row mt-3">' +
-              '<button type
